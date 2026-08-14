@@ -1,214 +1,625 @@
-<!--
-*** Thanks for checking out the Best-README-Template. If you have a suggestion
-*** that would make this better, please fork the repo and create a pull request
-*** or simply open an issue with the tag "enhancement".
-*** Thanks again! Now go create something AMAZING! :D
--->
+# Fullstack Frontend Build Tools
 
+Workshop template for **The Frontend Toolchain for Backend Engineers**.
 
+You start with three files and no tooling, break the app on purpose, and wire up one
+tool at a time to fix exactly one problem. At the end you swap your hand-rolled
+configs for Canopy's shared packages and see they're the same thing.
 
-<!-- PROJECT SHIELDS -->
-<!--
-*** I'm using markdown "reference style" links for readability.
-*** Reference links are enclosed in brackets [ ] instead of parentheses ( ).
-*** See the bottom of this document for the declaration of the reference variables
-*** for contributors-url, forks-url, etc. This is an optional, concise syntax you may use.
-*** https://www.markdownguide.org/basic-syntax/#reference-style-links
--->
-[![Contributors][contributors-shield]][contributors-url]
-[![Forks][forks-shield]][forks-url]
-[![Stargazers][stars-shield]][stars-url]
-[![Issues][issues-shield]][issues-url]
-[![MIT License][license-shield]][license-url]
-[![LinkedIn][linkedin-shield]][linkedin-url]
+**Nothing here is magic by the end. That's the whole point.**
 
+---
 
+## Boot it up
 
-<!-- PROJECT LOGO -->
-<br />
-<p align="center">
-  <a href="https://github.com/othneildrew/Best-README-Template">
-    <img src="images/logo.png" alt="Logo" width="80" height="80">
-  </a>
+```bash
+git clone https://github.com/larrycustodio/fullstack-frontend-build-tools.git
+cd fullstack-frontend-build-tools
+yarn
+```
 
-  <h3 align="center">Best-README-Template</h3>
+That's it. **Every dependency for all eight steps is already in `package.json`**, so
+you install once and never wait on the network again during the session.
 
-  <p align="center">
-    An awesome README template to jumpstart your projects!
-    <br />
-    <a href="https://github.com/othneildrew/Best-README-Template"><strong>Explore the docs »</strong></a>
-    <br />
-    <br />
-    <a href="https://github.com/othneildrew/Best-README-Template">View Demo</a>
-    ·
-    <a href="https://github.com/othneildrew/Best-README-Template/issues">Report Bug</a>
-    ·
-    <a href="https://github.com/othneildrew/Best-README-Template/issues">Request Feature</a>
-  </p>
-</p>
+Then open `index.html` in your browser. It works — no build step involved yet.
 
+> **Why are the packages already installed if the workshop is about installing them?**
+> Because watching a progress bar isn't the lesson. Each step still shows you the
+> `yarn add` command that *would* install that tool, so you learn which package
+> provides what — you just don't have to wait for it.
 
+### Prereqs
 
-<!-- TABLE OF CONTENTS -->
-<details open="open">
-  <summary>Table of Contents</summary>
-  <ol>
-    <li>
-      <a href="#about-the-project">About The Project</a>
-      <ul>
-        <li><a href="#built-with">Built With</a></li>
-      </ul>
-    </li>
-    <li>
-      <a href="#getting-started">Getting Started</a>
-      <ul>
-        <li><a href="#prerequisites">Prerequisites</a></li>
-        <li><a href="#installation">Installation</a></li>
-      </ul>
-    </li>
-    <li><a href="#usage">Usage</a></li>
-    <li><a href="#roadmap">Roadmap</a></li>
-    <li><a href="#contributing">Contributing</a></li>
-    <li><a href="#license">License</a></li>
-    <li><a href="#contact">Contact</a></li>
-    <li><a href="#acknowledgements">Acknowledgements</a></li>
-  </ol>
-</details>
+```bash
+node --version    # 18+  (see .nvmrc)
+yarn --version    # 1.22+ or 4.x
+```
 
+Steps 0–6 need nothing but Node. **Step 7 needs Canopy registry access:**
 
+1. **Root certs and local overrides** —
+   <https://canopy.wiki/books/front-end/page/setting-up-root-certs-allowing-local-overrides>
+2. **Yarn/npm scopes for @canopytax** —
+   <https://canopy.wiki/books/front-end/page/yarn-npm-scopes-for-at-canopytax>
 
-<!-- ABOUT THE PROJECT -->
-## About The Project
+Verify:
 
-[![Product Name Screen Shot][product-screenshot]](https://example.com)
+```bash
+cat ~/yarnrc.yml     # or ~/.yarnrc.yml, depending on your setup
+```
 
-There are many great README templates available on GitHub, however, I didn't find one that really suit my needs so I created this enhanced one. I want to create a README template so amazing that it'll be the last one you ever need -- I think this is it.
+```yaml
+npmScopes:
+  canopytax:
+    npmRegistryServer: "https://npm.pkg.github.com"
+    npmAuthToken: "YOUR_AUTH_TOKEN"
+```
 
-Here's why:
-* Your time should be focused on creating something amazing. A project that solves a problem and helps others
-* You shouldn't be doing the same tasks over and over like creating a README from scratch
-* You should element DRY principles to the rest of your life :smile:
+No `npmScopes` block? Fix it **before** step 7, not during it.
 
-Of course, no one template will serve all projects since your needs may be different. So I'll be adding more in the near future. You may also suggest changes by forking this repo and creating a pull request or opening an issue. Thanks to all the people have have contributed to expanding this template!
+---
 
-A list of commonly used resources that I find helpful are listed in the acknowledgements.
+## Branches
 
-### Built With
+| Branch | What's on it |
+|--------|--------------|
+| `master` | The template. Baseline files, all deps declared, **no configs** — you write those. |
+| `solution` | The finished result. Every config, React + TypeScript source, working build. |
 
-This section should list any major frameworks that you built your project using. Leave any add-ons/plugins for the acknowledgements section. Here are a few examples.
-* [Bootstrap](https://getbootstrap.com)
-* [JQuery](https://jquery.com)
-* [Laravel](https://laravel.com)
+Fell behind, or want to see where this is going?
 
+```bash
+git checkout solution
+yarn build && yarn types && yarn lint
+```
 
+Grab whichever file you're missing and `git checkout master` to rejoin.
 
-<!-- GETTING STARTED -->
-## Getting Started
+---
 
-This is an example of how you may give instructions on setting up your project locally.
-To get a local copy up and running follow these simple example steps.
+## The eight steps
 
-### Prerequisites
+| Step | You wire up | Because |
+|------|-------------|---------|
+| 0 | nothing | Establish what the browser actually accepts |
+| 1 | nothing | Split into modules — watch it break |
+| 2 | **webpack** | The browser can't resolve `import { sumBy } from "lodash"` |
+| 3 | **babel** | You want JSX and TypeScript. Neither is JavaScript. |
+| 4 | **typescript** | Babel deleted your types without checking them |
+| 5 | **eslint** | The build and the type checker both pass on code that's plainly wrong |
+| 6 | **prettier** | Your diffs are 80% whitespace |
+| 7 | **Canopy packages** | All of the above, already decided for you |
 
-This is an example of how to list things you need to use the software and how to install them.
-* npm
-  ```sh
-  npm install npm@latest -g
-  ```
+Every command in order is in [`CHEATSHEET.md`](./CHEATSHEET.md). Keep it in a second
+window.
 
-### Installation
+---
 
-1. Get a free API Key at [https://example.com](https://example.com)
-2. Clone the repo
-   ```sh
-   git clone https://github.com/your_username_/Project-Name.git
-   ```
-3. Install NPM packages
-   ```sh
-   npm install
-   ```
-4. Enter your API in `config.js`
-   ```JS
-   const API_KEY = 'ENTER YOUR API';
-   ```
+## Step 0 — Three files, no build step
 
+Already in the repo: `index.html`, `styles.css`, `app.js`.
 
+Open `index.html` in your browser and click the button. It works.
 
-<!-- USAGE EXAMPLES -->
-## Usage
+> **What just happened.** The browser fetched three files, built a DOM tree from the
+> HTML, a CSSOM from the CSS, ran the JS, painted, and then sat in an event loop.
+> There is no build step. This is the whole platform.
 
-Use this space to show useful examples of how a project can be used. Additional screenshots, code examples and demos work well in this space. You may also link to more resources.
+Look at `app.js`: every name in it is a global. That's the problem we start with.
 
-_For more examples, please refer to the [Documentation](https://example.com)_
+---
 
+## Step 1 — Split into modules, and watch it break
 
+Frank's is growing and different squads own different pieces. Give them real files.
 
-<!-- ROADMAP -->
-## Roadmap
+```bash
+mkdir src
+```
 
-See the [open issues](https://github.com/othneildrew/Best-README-Template/issues) for a list of proposed features (and known issues).
+**`src/money.js`**
 
+```js
+export function formatPrice(amount) {
+  return "$" + amount.toFixed(2);
+}
+```
 
+**`src/menu.js`**
 
-<!-- CONTRIBUTING -->
-## Contributing
+```js
+export const MENU = [
+  { id: "classic", name: "Classic Dog", price: 3.5 },
+  { id: "chili", name: "Chili Dog", price: 5.0 },
+  { id: "veggie", name: "Veggie Dog", price: 4.25 },
+];
+```
 
-Contributions are what make the open source community such an amazing place to be learn, inspire, and create. Any contributions you make are **greatly appreciated**.
+**`src/app.js`** — move `app.js` here and rewrite it:
 
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+```js
+import { MENU } from "./menu.js";
+import { formatPrice } from "./money.js";
 
+const sellButton = document.getElementById("sell");
+const tally = document.getElementById("tally");
+const sold = [];
 
+sellButton.addEventListener("click", () => {
+  sold.push(MENU[0]);
+  const total = sold.reduce((sum, item) => sum + item.price, 0);
+  tally.textContent = sold.length + " dogs sold — " + formatPrice(total);
+});
+```
 
-<!-- LICENSE -->
-## License
+Point the page at it as a **module** this time:
 
-Distributed under the MIT License. See `LICENSE` for more information.
+```html
+<script type="module" src="src/app.js"></script>
+```
 
+**Reload.** Still works. Native ES modules, zero tooling — and the two squads can no
+longer collide, because each file has its own scope.
 
+### Now use a dependency
 
-<!-- CONTACT -->
-## Contact
+`lodash` is already installed. In **`src/app.js`**, replace the hand-rolled sum:
 
-Your Name - [@your_twitter](https://twitter.com/your_username) - email@example.com
+```js
+import { sumBy } from "lodash";
+// ...
+const total = sumBy(sold, (item) => item.price);
+```
 
-Project Link: [https://github.com/your_username/repo_name](https://github.com/your_username/repo_name)
+**Reload. Open the console.**
 
+```
+Uncaught TypeError: Failed to resolve module specifier "lodash".
+Relative references must start with either "/", "./", or "../".
+```
 
+> **Why.** `"./menu.js"` is a URL the browser can fetch. `"lodash"` is a *bare
+> specifier* — a Node convention meaning "walk up `node_modules` and figure it out."
+> The browser has no filesystem to walk. Somebody has to do that resolution ahead of
+> time. **That somebody is a bundler.**
 
-<!-- ACKNOWLEDGEMENTS -->
-## Acknowledgements
-* [GitHub Emoji Cheat Sheet](https://www.webpagefx.com/tools/emoji-cheat-sheet)
-* [Img Shields](https://shields.io)
-* [Choose an Open Source License](https://choosealicense.com)
-* [GitHub Pages](https://pages.github.com)
-* [Animate.css](https://daneden.github.io/animate.css)
-* [Loaders.css](https://connoratherton.com/loaders)
-* [Slick Carousel](https://kenwheeler.github.io/slick)
-* [Smooth Scroll](https://github.com/cferdinandi/smooth-scroll)
-* [Sticky Kit](http://leafo.net/sticky-kit)
-* [JVectorMap](http://jvectormap.com)
-* [Font Awesome](https://fontawesome.com)
+---
 
+## Step 2 — webpack
 
+> Already installed. For reference, this is what put it there:
+> ```bash
+> yarn add -D webpack webpack-cli
+> ```
 
+Create **`webpack.config.js`** — note it's CommonJS, because Node tooling still is:
 
+```js
+const path = require("path");
 
-<!-- MARKDOWN LINKS & IMAGES -->
-<!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
-[contributors-shield]: https://img.shields.io/github/contributors/othneildrew/Best-README-Template.svg?style=for-the-badge
-[contributors-url]: https://github.com/othneildrew/Best-README-Template/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/othneildrew/Best-README-Template.svg?style=for-the-badge
-[forks-url]: https://github.com/othneildrew/Best-README-Template/network/members
-[stars-shield]: https://img.shields.io/github/stars/othneildrew/Best-README-Template.svg?style=for-the-badge
-[stars-url]: https://github.com/othneildrew/Best-README-Template/stargazers
-[issues-shield]: https://img.shields.io/github/issues/othneildrew/Best-README-Template.svg?style=for-the-badge
-[issues-url]: https://github.com/othneildrew/Best-README-Template/issues
-[license-shield]: https://img.shields.io/github/license/othneildrew/Best-README-Template.svg?style=for-the-badge
-[license-url]: https://github.com/othneildrew/Best-README-Template/blob/master/LICENSE.txt
-[linkedin-shield]: https://img.shields.io/badge/-LinkedIn-black.svg?style=for-the-badge&logo=linkedin&colorB=555
-[linkedin-url]: https://linkedin.com/in/othneildrew
-[product-screenshot]: images/screenshot.png
+module.exports = {
+  // 1 - where the dependency graph starts
+  entry: "./src/app.js",
+
+  // 2 - where the bundle lands
+  output: {
+    path: path.resolve(__dirname, "build"),
+    filename: "app.js",
+    clean: true,
+  },
+
+  // Map the bundle back to your original source in devtools
+  devtool: "source-map",
+};
+```
+
+```bash
+yarn build
+```
+
+Point the page at the bundle — a plain script again, not a module:
+
+```html
+<script src="build/app.js"></script>
+```
+
+**Reload.** Works. lodash resolved and bundled.
+
+### Look at what you got
+
+```bash
+ls -la build/
+```
+
+Open `build/app.js`. Your code plus every module you imported, wrapped in functions
+and keyed by ID, with a small runtime on top. `import` became a lookup in a registry
+object.
+
+> **What webpack did.** Started at `src/app.js`. Read every `import`. Resolved
+> `"./menu.js"` to a path and `"lodash"` by walking `node_modules`. Recursed until
+> nothing was unresolved. Emitted one file.
+>
+> Closest thing you've used: a linker, or `PyInstaller`.
+
+**Try this:** add an export to `src/menu.js` that nobody imports. Build with
+`--mode production`, then `--mode development`, and compare sizes. Production
+tree-shakes the unused export away.
+
+---
+
+## Step 3 — babel
+
+You want to build the menu with React instead of `document.getElementById`.
+
+React is already installed. Rename `src/app.js` to **`src/app.jsx`**:
+
+```jsx
+import { createRoot } from "react-dom/client";
+
+function App() {
+  return <h1>Frank's Hotdog Stand</h1>;
+}
+
+createRoot(document.getElementById("root")).render(<App />);
+```
+
+Update `entry` to `"./src/app.jsx"` and put `<div id="root"></div>` in your HTML.
+
+```bash
+yarn build
+```
+
+```
+ERROR in ./src/app.jsx
+Module parse failed: Unexpected token (4:9)
+You may need an appropriate loader to handle this file type.
+```
+
+> **Why.** JSX is not JavaScript. webpack's parser is a JavaScript parser. It has no
+> idea what `<h1>` is doing in the middle of a return statement.
+
+### Wire up the compiler
+
+> Already installed:
+> ```bash
+> yarn add -D @babel/core @babel/preset-env @babel/preset-react \
+>             @babel/preset-typescript babel-loader
+> ```
+
+**`babel.config.js`**
+
+```js
+module.exports = {
+  presets: [
+    [
+      "@babel/preset-env",
+      {
+        targets: "defaults",
+        modules: false, // leave import/export alone so webpack can tree-shake
+        bugfixes: true,
+      },
+    ],
+    ["@babel/preset-react", { runtime: "automatic" }],
+    "@babel/preset-typescript",
+  ],
+};
+```
+
+Add to `webpack.config.js`:
+
+```js
+  resolve: {
+    extensions: [".tsx", ".ts", ".jsx", ".js"],
+  },
+
+  module: {
+    rules: [
+      {
+        test: /\.[jt]sx?$/,
+        exclude: /node_modules/,
+        use: "babel-loader",
+      },
+    ],
+  },
+```
+
+```bash
+yarn build
+```
+
+Works.
+
+### See the transform with your own eyes
+
+```bash
+npx babel src/app.jsx
+```
+
+Your JSX comes back as `_jsx("h1", { children: "..." })` function calls. That's all
+JSX ever was.
+
+**Try this:** change `targets: "defaults"` to `targets: "ie 11"`, run `npx babel`
+again, and watch arrow functions and `const` disappear. Then put it back.
+
+### Now TypeScript
+
+Rename `src/menu.js` → `src/menu.ts` and add types:
+
+```ts
+export interface MenuItem {
+  id: string;
+  name: string;
+  price: number;
+}
+
+export const MENU: MenuItem[] = [
+  { id: "classic", name: "Classic Dog", price: 3.5 },
+  { id: "chili", name: "Chili Dog", price: 5.0 },
+  { id: "veggie", name: "Veggie Dog", price: 4.25 },
+];
+```
+
+```bash
+yarn build
+```
+
+It builds. **You never configured TypeScript.** Remember that.
+
+---
+
+## Step 4 — typescript
+
+Introduce a real bug. Rename `src/money.js` → `src/money.ts`:
+
+```ts
+export function formatPrice(amount: number): string {
+  return `$${amount.toFixed(2)}`;
+}
+```
+
+…and call it wrong somewhere:
+
+```ts
+formatPrice("3.50"); // a string, not a number
+```
+
+```bash
+yarn build
+```
+
+**It builds fine.** Babel deleted the annotations without reading them. Ship it and
+`toFixed is not a function` happens at the counter.
+
+### Wire up the checker
+
+> Already installed:
+> ```bash
+> yarn add -D typescript @types/react @types/react-dom @types/lodash
+> ```
+
+**`tsconfig.json`**
+
+```json
+{
+  "compilerOptions": {
+    "noEmit": true,
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "allowJs": true
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "build"]
+}
+```
+
+```bash
+yarn types
+```
+
+```
+src/app.tsx:12:14 - error TS2345: Argument of type 'string' is not
+assignable to parameter of type 'number'.
+```
+
+> **The load-bearing line is `"noEmit": true`.** tsc is a linter here — it produces no
+> files. Babel owns output; tsc owns opinions. Which is exactly why a type error does
+> **not** fail `yarn build`, only `yarn types`.
+>
+> **If `yarn types` isn't in CI, your types are documentation.**
+
+Fix the bug, re-run, get silence.
+
+---
+
+## Step 5 — eslint
+
+Plant a few problems in `src/app.tsx`:
+
+```tsx
+import { sumBy } from "lodash";
+import { sumBy } from "lodash"; // duplicate
+
+const unusedThing = 42;
+
+console.log("debugging");
+
+if (revenue == NaN) return null;
+```
+
+```bash
+yarn build && yarn types
+```
+
+Both pass. Every line above is legal TypeScript that runs.
+
+### Wire up the linter
+
+> Already installed:
+> ```bash
+> yarn add -D eslint @eslint/js typescript-eslint globals
+> ```
+
+**`eslint.config.mjs`** — flat config, just an array, later entries win:
+
+```js
+import js from "@eslint/js";
+import tseslint from "typescript-eslint";
+import globals from "globals";
+
+export default [
+  { ignores: ["build/**", "node_modules/**"] },
+
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+
+  {
+    files: ["**/*.{js,jsx,ts,tsx}"],
+    languageOptions: {
+      ecmaVersion: "latest",
+      sourceType: "module",
+      parserOptions: { ecmaFeatures: { jsx: true } },
+      globals: { ...globals.browser },
+    },
+    rules: {
+      "no-console": ["error", { allow: ["warn", "error", "info"] }],
+      "use-isnan": "error",
+      "no-const-assign": "error",
+    },
+  },
+];
+```
+
+```bash
+yarn lint          # every planted problem, with a rule name
+yarn lint --fix    # some of them, fixed automatically
+```
+
+> **Severity is a workflow decision.** `"warn"` prints and exits 0 — CI still passes,
+> good for migrations. `"error"` exits 1 and blocks — for things that are actually
+> wrong.
+
+---
+
+## Step 6 — prettier
+
+Mangle a file's formatting on purpose — inconsistent quotes, random indentation,
+missing semicolons. Then:
+
+```bash
+yarn format
+git diff
+```
+
+Everything snaps to one style.
+
+> **Prettier can't break your code.** It parses to an AST, throws your original text
+> away entirely, and prints a fresh document from the tree. Your formatting was never
+> data.
+>
+> This is why it has almost no options, and why you shouldn't fight it. It's `black`.
+
+Turn on format-on-save in your editor now and you'll never think about it again.
+(`.vscode/extensions.json` in this repo recommends the ESLint and Prettier plugins.)
+
+---
+
+## Step 7 — the reveal: Canopy's shared configs
+
+Look at what you've accumulated:
+
+```
+webpack.config.js     ~30 lines
+babel.config.js       ~18 lines
+eslint.config.mjs     ~28 lines
+tsconfig.json         ~16 lines
+```
+
+Every Canopy service needs those same decisions. So we packaged them.
+
+```bash
+yarn add -D canopy-webpack-config babel-preset-canopy eslint-config-canopy \
+            @babel/runtime @babel/plugin-transform-runtime babel-loader
+```
+
+> **401 or 404?** Your `@canopytax` scope isn't configured — see Prereqs above. If
+> you're stuck, just read the diff; the point is what these replace.
+
+**`webpack.config.js`** — 30 lines becomes:
+
+```js
+const canopyWebpackConfig = require("canopy-webpack-config");
+
+module.exports = canopyWebpackConfig("orders-ui", {}, { typescript: true });
+```
+
+**`babel.config.js`** — 18 lines becomes:
+
+```js
+module.exports = {
+  presets: ["babel-preset-canopy"],
+};
+```
+
+**`eslint.config.mjs`** — 28 lines becomes:
+
+```js
+import canopyConfig from "eslint-config-canopy";
+
+export default [...canopyConfig];
+```
+
+### Prove it isn't magic
+
+```bash
+yarn analyze-dev
+```
+
+Dumps the **fully merged config** — Canopy's defaults plus your overrides, the whole
+object. Those three lines expand back into everything you hand-rolled, and then some.
+
+**Add this script to every service you work on.** When a loader isn't firing and you
+can't tell why, start here — not in the wrapper's source.
+
+### What you get on top of what you wrote
+
+| Package | Adds beyond your hand-rolled version |
+|---------|--------------------------------------|
+| `canopy-webpack-config` | AMD output for single-spa, the `externals` list so React is shared rather than bundled per app, bundle analyzer wired to `--env analyze=…`, HTTPS dev server, `build/` conventions |
+| `babel-preset-canopy` | `browserslist-config-canopy` targets, `transform-runtime` helper dedupe, `babel-plugin-webpack-import-ignore` for `@canopytax/*` |
+| `eslint-config-canopy` | React + hooks + import + TS plugins, Canopy runtime globals (`SystemJS`, `__webpack_require__`), and six custom `canopy/*` rules that encode platform knowledge |
+
+**Read the source.** `canopy-webpack-config/src/canopy-webpack-config.js` is about 180
+lines and you can now follow every one of them.
+
+- <https://github.com/CanopyTax/canopy-webpack-config>
+- <https://github.com/CanopyTax/babel-preset-canopy>
+- <https://github.com/CanopyTax/eslint-config-canopy>
+
+---
+
+## Which tool do I blame?
+
+| What you're looking at | Culprit | Where to look |
+|---|---|---|
+| `Module not found: Can't resolve './Foo'` | webpack | Path, or missing extension in `resolve.extensions` |
+| `Failed to resolve module specifier "react"` *(browser)* | runtime | An external isn't being supplied — import map, not your build |
+| `Module parse failed: Unexpected token` | babel | File isn't matching the babel-loader `test`, or is excluded |
+| `Type 'X' is not assignable to type 'Y'` | tsc | Only `yarn types` and your editor produce these. Never your build. |
+| `Re-exporting a type requires 'export type'` | tsc | `isolatedModules` — a real constraint of Babel's per-file compilation |
+| `'x' is defined but never used` | eslint | Fix it, or narrow-disable with a reason |
+| Diff is 400 lines of whitespace | prettier | Someone's editor isn't running it |
+| Two copies of React / "invalid hook call" | webpack | `externals` — React got bundled instead of shared |
+| "But it works locally" | mode | Dev vs production build. Reproduce with `yarn build`. |
+
+---
+
+*Companion to the slide deck `frontend-toolchain-for-backend-engineers.html`.
+Package versions here were chosen as known-good recent majors but have not been
+install-tested — run `yarn && yarn build` once before presenting.*

@@ -1,0 +1,15 @@
+#banner {
+  color: rebeccapurple;
+  font-family: system-ui;
+}
+
+body {
+  font-family: system-ui;
+  margin: 40px;
+}
+
+button {
+  font-size: 16px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
